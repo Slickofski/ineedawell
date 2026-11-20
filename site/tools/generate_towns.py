@@ -155,7 +155,7 @@ TEMPLATE = """<!DOCTYPE html>
       25 ft from a watercourse. Your snapshot lists the top-lines to
       confirm for your lot with the health district.</p>
     </div>
-    <p style="color:var(--ink-soft)">We don't publish town-wide averages: depth and
+    <p class="c-ink-soft">We don't publish town-wide averages: depth and
     yield vary lot by lot even within {name}. Request a snapshot for your exact address and we
     pull the records around it.</p>
   </div>
@@ -169,7 +169,7 @@ TEMPLATE = """<!DOCTYPE html>
       <a class="btn" href="../index.html#request">Request my free snapshot →</a>
     </div>
     <div class="siblings">
-      <span style="align-self:center;font-weight:700;color:var(--ink-soft)">Other towns:</span>
+      <span class="towns-label">Other towns:</span>
 {siblings}
     </div>
   </div>
@@ -178,7 +178,7 @@ TEMPLATE = """<!DOCTYPE html>
 <footer>
   <div class="wrap">
     <div>
-      <h4>I Need a Well<span style="color:var(--amber)">.</span></h4>
+      <h4>I Need a Well<span class="c-amber">.</span></h4>
       <p>A free pilot from East Windsor, Connecticut.</p>
       <p class="fine">Planning estimates only: not engineering, legal, or financial advice. Confirm everything with licensed drillers and your local health district.</p>
     </div>

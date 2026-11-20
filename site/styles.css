@@ -334,3 +334,10 @@ footer .fine { font-size: 0.8rem; color: #6e8896; }
   padding: 8px 16px; text-decoration: none; color: var(--ink); font-size: 0.88rem; font-weight: 600;
 }
 .siblings a:hover { border-color: var(--aqua); }
+
+/* Utility classes replacing inline style attributes (CSP style-src 'self', 2026-11-17) */
+.c-amber { color: var(--amber); }
+.c-white { color: #fff; }
+.c-ink-soft { color: var(--ink-soft); }
+.mt-12 { margin-top: 12px; }
+.towns-label { align-self: center; font-weight: 700; color: var(--ink-soft); }
