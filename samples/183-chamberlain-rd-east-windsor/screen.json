@@ -1,7 +1,7 @@
 {
   "document": "well_snapshot",
   "format_version": "1",
-  "generated": "2026-11-04",
+  "generated": "2026-12-20",
   "order_id": "183-chamberlain-rd-east-windsor",
   "tier": "free",
   "property_address": "183 Chamberlain Rd, East Windsor, CT 06016",
@@ -11,7 +11,8 @@
     "lat": 41.902,
     "lon": -72.541,
     "source": "nominatim",
-    "display_name": "183, Chamberlain Road, Windsorville, Broad Brook, East Windsor, Capitol Planning Region, Connecticut, 06016, United States"
+    "display_name": "183, Chamberlain Road, Windsorville, Broad Brook, East Windsor, Capitol Planning Region, Connecticut, 06016, United States",
+    "source_detail": null
   },
   "verdict": {
     "class": "good",
@@ -60,6 +61,7 @@
     "town": null,
     "stats_town": "East Windsor",
     "town_stats_fallback": false,
+    "stats_town_note": null,
     "town_depth_ft": {
       "p90": 463.0,
       "median": 245.0,
