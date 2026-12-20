@@ -192,9 +192,13 @@ def _town_depth_stats(town_upper):
                              if rec.get("type_of_report") == "Abandonment"),
     }
     if not depths:
-        return {"p90": None, "median": None, "n": 0, **type_counts}
+        return {"p90": None, "median": None, "max": None, "n": 0,
+                **type_counts}
+    # max rides along (2026-12-20): the cost band's observed-deepest
+    # figure prices the deepest single well actually on record, next
+    # to the smoothed p90, so the tail is stated, not smoothed away.
     return {"p90": _p90(depths), "median": statistics.median(depths),
-            "n": len(depths), **type_counts}
+            "max": max(depths), "n": len(depths), **type_counts}
 
 
 def strength_summary(well_dicts):

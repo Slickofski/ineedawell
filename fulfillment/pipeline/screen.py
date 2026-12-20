@@ -195,7 +195,8 @@ def build_screen(order, geo, wells, wq, setbacks, order_dir) -> str:
     today = date.today().isoformat()
     pname = R._biz(business, "product_name", "Well Snapshot")
 
-    vcls, vword, vnote, vmeta = R._verdict_full(wells, order.get("parcel_acres"))
+    vcls, vword, vnote, vmeta = R._verdict_full(
+        wells, order.get("parcel_acres"), order.get("entitlement"))
     # R01: "on record" is the total record count, and a recorded 0 gpm
     # median yield is shown, not hidden by a truthiness check.
     n_wells = (wells.get("total_water_supply_wells")
@@ -374,7 +375,8 @@ def build_screen_json(order, geo, wells, wq, setbacks, order_dir) -> str:
     """
     business = R.load_business()
     today = date.today().isoformat()
-    vcls, vword, vnote = R._verdict(wells, order.get("parcel_acres"))
+    vcls, vword, vnote = R._verdict(wells, order.get("parcel_acres"),
+                                    order.get("entitlement"))
     doc = {
         "document": "well_snapshot",
         "format_version": "1",
@@ -383,9 +385,8 @@ def build_screen_json(order, geo, wells, wq, setbacks, order_dir) -> str:
         "tier": order.get("tier", "free"),
         "property_address": order.get("property_address"),
         "parcel_acres": order.get("parcel_acres"),
-        "audience": ("developer_tract"
-                     if (order.get("parcel_acres") or 0) >= R.TRACT_MIN_ACRES
-                     else "single_family"),
+        "audience": R.audience_for(order.get("parcel_acres"),
+                                   order.get("entitlement")),
         "coordinates": {
             "lat": geo.get("lat"),
             "lon": geo.get("lon"),
@@ -492,6 +493,24 @@ def build_screen_json(order, geo, wells, wq, setbacks, order_dir) -> str:
         "pilot_note": "Free pilot. Nobody was contacted on behalf of the requester.",
         "companion_html": "screen.html",
     }
+    # Entitlement override audit stamp (owner ruling, 2026-12-20):
+    # when the order's structured entitlement signal overrode the
+    # acreage default, the snapshot says so, with the signal and its
+    # source, so the framing can be audited back to the signal that
+    # caused it. Absent an override the key is absent and the
+    # document is exactly what it was before the field existed.
+    _ent = order.get("entitlement")
+    if R.entitlement_overrides(_ent):
+        doc["entitlement_override"] = {
+            "signal": _ent.get("signal"),
+            "source": _ent.get("source"),
+            "detail": _ent.get("detail"),
+            "audience_without_override": (
+                "developer_tract"
+                if (order.get("parcel_acres") or 0) >= R.TRACT_MIN_ACRES
+                else "single_family"),
+            "audience": doc["audience"],
+        }
     path = os.path.join(order_dir, "screen.json")
     with open(path, "w") as f:
         json.dump(doc, f, indent=2)

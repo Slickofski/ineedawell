@@ -238,7 +238,8 @@ def main():
     # The email body carries the 60-second answer inline — the attachment
     # (or link) is the evidence. Nobody should have to open a file to get
     # the verdict.
-    vcls, vword, vnote = report._verdict(wells, order.get("parcel_acres"))
+    vcls, vword, vnote = report._verdict(wells, order.get("parcel_acres"),
+                                         order.get("entitlement"))
     band = report.cost_band(wells)
     if band:
         band_lines = "\n".join(
