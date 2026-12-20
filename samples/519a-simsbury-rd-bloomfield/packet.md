@@ -1,6 +1,6 @@
 # DRAFT: Well Permit Packet
 
-**Not filed. Not a permit.** Generated 2026-11-04 for order 519a-simsbury-rd-bloomfield.
+**Not filed. Not a permit.** Generated 2026-12-20 for order 519a-simsbury-rd-bloomfield.
 Prefilled from public data + your order details. Verify every rule, fee, and
 parcel detail against current authoritative documents before filing.
 
@@ -115,4 +115,4 @@ Business: ______________________  CT WWC-# __________  Signature: ______________
 Approved / Rejected: Officer: ______________________  Signature: ______________________  Date: __________
 
 ---
-*DRAFT: generated 2026-11-04. Not filed with any agency. Not legal advice.*
+*DRAFT: generated 2026-12-20. Not filed with any agency. Not legal advice.*

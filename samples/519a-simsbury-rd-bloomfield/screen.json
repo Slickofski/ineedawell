@@ -1,7 +1,7 @@
 {
   "document": "well_snapshot",
   "format_version": "1",
-  "generated": "2026-11-04",
+  "generated": "2026-12-20",
   "order_id": "519a-simsbury-rd-bloomfield",
   "tier": "free",
   "property_address": "519A Simsbury Rd, Bloomfield, CT 06002",
@@ -11,7 +11,8 @@
     "lat": 41.821,
     "lon": -72.768,
     "source": "nominatim",
-    "display_name": "Simsbury Road, Case Corner, Bloomfield, Capitol Planning Region, Connecticut, 06002, United States"
+    "display_name": "Simsbury Road, Case Corner, Bloomfield, Capitol Planning Region, Connecticut, 06002, United States",
+    "source_detail": null
   },
   "verdict": {
     "class": "caution",
@@ -60,6 +61,7 @@
     "town": "Bloomfield",
     "stats_town": "Bloomfield",
     "town_stats_fallback": false,
+    "stats_town_note": null,
     "town_depth_ft": {
       "p90": 343.0,
       "median": 343.0,
