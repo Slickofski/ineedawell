@@ -1,7 +1,7 @@
 {
   "document": "well_snapshot",
   "format_version": "1",
-  "generated": "2026-11-04",
+  "generated": "2026-12-20",
   "order_id": "556-simsbury-rd-bloomfield",
   "tier": "free",
   "property_address": "556 Simsbury Rd, Bloomfield, CT 06002",
@@ -11,7 +11,8 @@
     "lat": 41.838,
     "lon": -72.784,
     "source": "nominatim",
-    "display_name": "556, Simsbury Road, The Long Estate, Case Corner, Bloomfield, Capitol Planning Region, Connecticut, 06002, United States"
+    "display_name": "556, Simsbury Road, The Long Estate, Case Corner, Bloomfield, Capitol Planning Region, Connecticut, 06002, United States",
+    "source_detail": null
   },
   "verdict": {
     "class": "caution",
@@ -60,6 +61,7 @@
     "town": "Bloomfield",
     "stats_town": "Simsbury",
     "town_stats_fallback": true,
+    "stats_town_note": "Town statistics below are Simsbury's, not Bloomfield's: Bloomfield's own online record has too few filings to anchor the town numbers, so they borrow the town the nearby filings actually report. Permits and jurisdiction still run on Bloomfield.",
     "town_depth_ft": {
       "p90": 583.0,
       "median": 523.0,
