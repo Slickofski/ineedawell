@@ -1,22 +1,23 @@
 {
   "document": "well_snapshot",
   "format_version": "1",
-  "generated": "2026-11-04",
+  "generated": "2026-12-20",
   "order_id": "0-walnut-dr-windsor",
   "tier": "free",
   "property_address": "0 Walnut Dr, Windsor, CT 06095",
   "parcel_acres": 13.3,
-  "audience": "developer_tract",
+  "audience": "single_family",
   "coordinates": {
     "lat": 41.924,
     "lon": -72.707,
     "source": "nominatim",
-    "display_name": "Walnut Drive, Windsor, Capitol Planning Region, Connecticut, 06095, United States"
+    "display_name": "Walnut Drive, Windsor, Capitol Planning Region, Connecticut, 06095, United States",
+    "source_detail": null
   },
   "verdict": {
     "class": "caution",
     "headline": "Wells here were sealed: check for a street main before budgeting",
-    "detail": "No water-supply wells in the online record (filings since 2021) for this 13.3-acre tract, but the record is not empty: 5 of the filings near this parcel are well abandonments, and town-wide in Windsor the record shows 47 abandonments against 0 water-supply wells. The filings don't say WHY those wells were sealed: replacement wells, demolitions and public-water hookups all produce abandonment records. A public main arriving is one possible explanation, so check whether public water serves this lot (water company, health district) before budgeting for a well at all. It matters beyond convenience: under CT rules (Public Health Code \u00a719-13-B51m), a well permit can be barred when a parcel boundary sits within 200 ft of an approved public water supply. At tract scale that can change the whole approval picture: public water at the street may serve the lots, or bar wells lot by lot."
+    "detail": "No water-supply wells in the online record (filings since 2021) near this parcel, but the record is not empty: 5 of the filings near this parcel are well abandonments, and town-wide in Windsor the record shows 47 abandonments against 0 water-supply wells. The filings don't say WHY those wells were sealed: replacement wells, demolitions and public-water hookups all produce abandonment records. A public main arriving is one possible explanation, so check whether public water serves this lot (water company, health district) before budgeting for a well at all. It matters beyond convenience: under CT rules (Public Health Code \u00a719-13-B51m), a well permit can be barred when a parcel boundary sits within 200 ft of an approved public water supply."
   },
   "nearby_wells": {
     "total_water_supply_wells": 0,
@@ -52,6 +53,7 @@
     "town": "Windsor",
     "stats_town": "Windsor",
     "town_stats_fallback": false,
+    "stats_town_note": null,
     "town_depth_ft": {
       "p90": null,
       "median": null,
@@ -184,5 +186,12 @@
   },
   "disclaimer": "Screening-level report from public data. Not a substitute for an engineered site plan, wetlands delineation, soil/perc testing, or laboratory testing of the finished well. Verify all rules, fees, and parcel details against current authoritative documents before acting.",
   "pilot_note": "Free pilot. Nobody was contacted on behalf of the requester.",
-  "companion_html": "screen.html"
+  "companion_html": "screen.html",
+  "entitlement_override": {
+    "signal": "single_residence_only",
+    "source": "listing",
+    "detail": "Agricultural zoning: one single-family residence plus barns and agricultural structures; the subdivision lots were combined into one parcel and the paper roads were never built",
+    "audience_without_override": "developer_tract",
+    "audience": "single_family"
+  }
 }
