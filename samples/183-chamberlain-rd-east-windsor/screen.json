@@ -65,6 +65,7 @@
     "town_depth_ft": {
       "p90": 463.0,
       "median": 245.0,
+      "max": 623.0,
       "n": 9,
       "water_supply_n": 9,
       "abandonment_n": 0
@@ -169,7 +170,14 @@
       10000,
       25000
     ],
-    "dry_hole_note": "You pay for the attempt: drillers bill per foot whether or not the hole produces, so a failed hole at the depths common around here can run about $9,000 to $18,000 at the plan-on rate, before you decide whether to deepen it, hydrofracture it, or drill again somewhere else. Carry a $10,000 to $25,000 contingency for that: our planning allowance, built from the rates above, not a published figure."
+    "dry_hole_note": "You pay for the attempt: drillers bill per foot whether or not the hole produces, so a failed hole at the depths common around here can run about $9,000 to $18,000 at the plan-on rate, before you decide whether to deepen it, hydrofracture it, or drill again somewhere else. Carry a $10,000 to $25,000 contingency for that: our planning allowance, built from the rates above, not a published figure.",
+    "observed_deepest": {
+      "depth_ft": 623.0,
+      "rate_usd_per_ft": 65,
+      "estimate_usd": 40495,
+      "town": "East Windsor",
+      "town_records": 9
+    }
   },
   "water_quality": {
     "flags": [
