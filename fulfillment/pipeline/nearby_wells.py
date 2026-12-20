@@ -328,6 +328,30 @@ def storage_summary(well_dicts):
     }
 
 
+def stats_town_note(wells: dict) -> str | None:
+    """Border-lot labeling (fix pack, 2026-12-20; catch from the
+    556 Simsbury Rd check, 2026-10-18): when the town statistics
+    anchoring a packet come from a DIFFERENT town than the parcel's
+    (the property town's own online record was too thin to anchor
+    on), the borrowing must be labeled in words wherever the stats
+    are published — a buyer page for a Bloomfield lot must not
+    present Simsbury's town statistics as its own without saying
+    so. Returns the disclosure sentence, or None when the stats
+    town is the property's town (or either is unknown). R16 already
+    keeps the two towns separate as data; this is the reader-facing
+    label that separation promised."""
+    town = wells.get("town")
+    stats_town = wells.get("stats_town")
+    if not town or not stats_town or stats_town == town:
+        return None
+    return (
+        f"Town statistics below are {stats_town}'s, not {town}'s: "
+        f"{town}'s own online record has too few filings to anchor "
+        f"the town numbers, so they borrow the town the nearby "
+        f"filings actually report. Permits and jurisdiction still "
+        f"run on {town}.")
+
+
 def nearby_wells(order: dict, geo: dict, order_dir: str,
                  base_dir: str | None = None) -> dict:
     lat, lon = geo["lat"], geo["lon"]

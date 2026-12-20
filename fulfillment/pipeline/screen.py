@@ -205,6 +205,10 @@ def build_screen(order, geo, wells, wq, setbacks, order_dir) -> str:
     # rides the source line, identical on every surface of the order.
     pulled_txt = (f" (records pulled {R.esc(wells['pulled_at'])})"
                   if wells.get("pulled_at") else "")
+    # Border-lot labeling (fix pack, 2026-12-20): a borrowed stats
+    # town is disclosed in the provenance card, in words.
+    _st_note = NW.stats_town_note(wells)
+    stats_note_html = (f" {R.esc(_st_note)}" if _st_note else "")
     def _flag_card(f: dict) -> str:
         if isinstance(f, str):  # legacy string flags
             return f'<li>{R.esc(WQ.format_flag(f))}</li>'
@@ -337,7 +341,7 @@ def build_screen(order, geo, wells, wq, setbacks, order_dir) -> str:
   <h2>Where this came from</h2>
   <div class="fine">
   <p>Well records: {R.esc(wells.get("source", ""))}{pulled_txt}: online filings only
-  (since 2021), so older wells exist on paper that we cannot see. Water quality:
+  (since 2021), so older wells exist on paper that we cannot see.{stats_note_html} Water quality:
   {R.esc(wq.get("source", ""))}: regional samples, not a parcel prediction.
   {R.esc(wq.get("final_word", ""))}</p>
   <p>{R.esc(R._biz(business, "report_disclaimer"))}</p>
@@ -387,6 +391,12 @@ def build_screen_json(order, geo, wells, wq, setbacks, order_dir) -> str:
             "lon": geo.get("lon"),
             "source": geo.get("source"),
             "display_name": geo.get("display_name"),
+            # Free-text provenance detail when the run carries one
+            # (fix pack, 2026-12-20): e.g. a corrected packet whose
+            # point came from the Census geocoder and was
+            # cross-checked against listing coordinates. Null when
+            # the plain source label says everything.
+            "source_detail": geo.get("source_detail"),
         },
         "verdict": {"class": vcls, "headline": vword, "detail": vnote},
         "nearby_wells": {
@@ -416,6 +426,10 @@ def build_screen_json(order, geo, wells, wq, setbacks, order_dir) -> str:
             "town": wells.get("town"),
             "stats_town": wells.get("stats_town"),
             "town_stats_fallback": wells.get("town_stats_fallback"),
+            # Border-lot label (fix pack, 2026-12-20): the borrowed
+            # stats town explained in words, null when the stats
+            # are the property town's own.
+            "stats_town_note": NW.stats_town_note(wells),
             "town_depth_ft": wells.get("town_depth_ft"),
             "source": wells.get("source"),
             "pulled_at": wells.get("pulled_at"),

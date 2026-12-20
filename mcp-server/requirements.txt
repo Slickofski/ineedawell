@@ -1,6 +1,8 @@
 # I Need a Well — MCP server (v1)
 # Direct dependencies, pinned to the exact versions this build was
-# tested with on 2026-09-30 (fastmcp 4.0.10 pulls the official MCP
-# Python SDK 2.2.0). Transitive dependencies resolve via pip.
-fastmcp==4.0.10
+# tested with on 2026-12-20 (fastmcp 4.1.2, bumped from 4.0.10 to
+# clear GHSA-7xgj-8392-5q4r and GHSA-vqqp-x5qm-5qp4; fastmcp 4.1.2
+# pulls the official MCP Python SDK 2.2.0). Transitive dependencies
+# resolve via pip.
+fastmcp==4.1.2
 mcp==2.2.0
