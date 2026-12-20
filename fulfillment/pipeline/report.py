@@ -138,8 +138,37 @@ ul.flags li::before{content:"!";position:absolute;left:0;top:10px;width:20px;hei
 
 TRACT_MIN_ACRES = 5.0
 
+# Entitlement override (owner ruling, 2026-12-20): an order may carry
+# a structured entitlement signal, assembled where the order itself is
+# put together (pre-scout flow / operator entry). The signal is a
+# closed vocabulary, never free text scanned at verdict time, and
+# evidence text carried on the order is never read by verdict code.
+# "single_residence_only" overrides the acreage default: the parcel
+# is framed single-family no matter how large it is (the Walnut Dr
+# case: 13.3 acres whose Agricultural zoning allows one residence).
+# Any other signal value, or no signal at all, leaves the acreage
+# rule exactly as it was.
+ENTITLEMENT_OVERRIDE_SIGNALS = frozenset({"single_residence_only"})
 
-def _public_water_verdict(wells, parcel_acres=None):
+
+def entitlement_overrides(entitlement):
+    """True when the order's structured entitlement signal overrides
+    the acreage-based audience default."""
+    return (isinstance(entitlement, dict)
+            and entitlement.get("signal") in ENTITLEMENT_OVERRIDE_SIGNALS)
+
+
+def audience_for(parcel_acres, entitlement=None):
+    """The audience a parcel's framing resolves to: an overriding
+    entitlement signal wins; otherwise the acreage rule decides."""
+    if entitlement_overrides(entitlement):
+        return "single_family"
+    if (parcel_acres or 0) >= TRACT_MIN_ACRES:
+        return "developer_tract"
+    return "single_family"
+
+
+def _public_water_verdict(wells, parcel_acres=None, entitlement=None):
     """Abandonment signal (2026-10-16, rules package step 4): when the
     record near a parcel holds abandonments instead of new wells,
     report the counts and flag the PHC 19-13-B51m permit bar. The
@@ -148,6 +177,12 @@ def _public_water_verdict(wells, parcel_acres=None):
     says exactly that and routes the reader to check service
     availability. Returns a verdict tuple or None. Abandonment
     counts are context, never well evidence."""
+    if entitlement_overrides(entitlement):
+        # Framing only: the acreage still stands on the order, but an
+        # overriding entitlement signal means the tract form of this
+        # verdict (street main serving lots, lot-by-lot bars) is the
+        # wrong frame for a one-residence parcel.
+        parcel_acres = None
     ab_r = wells.get("abandonment_records_in_radius") or 0
     ab_t = wells.get("town_abandonment_count") or 0
     wsw_t = wells.get("town_water_supply_count")
@@ -211,7 +246,14 @@ def _yield_evidence(wells):
             "depth_n": wells.get("depth_count") or 0}
 
 
-def _verdict(wells, parcel_acres=None):
+def _verdict(wells, parcel_acres=None, entitlement=None):
+    if entitlement_overrides(entitlement):
+        # Entitlement override (2026-12-20): frame as single-family
+        # regardless of acreage. Neutralizing the acreage here routes
+        # every branch below (including the public-water verdict)
+        # through its single-family form; the acreage itself still
+        # stands on the order and in the snapshot's data fields.
+        parcel_acres = None
     # R01 (2026-10-21): every branch below is gated on YIELD evidence —
     # the count of records that actually report a yield — never on the
     # depth count. The old code keyed on wells_with_depth_yield (then a
@@ -465,7 +507,7 @@ def _verdict(wells, parcel_acres=None):
             + caveat + _caution_storage)
 
 
-def _verdict_full(wells, parcel_acres=None):
+def _verdict_full(wells, parcel_acres=None, entitlement=None):
     """_verdict + the gate metadata renderers need (CX pass,
     2026-10-29): whether this verdict is the borehole-storage DEEP
     LIFT (complete evidence, median yield 2\u2013<10 gpm, median storage
@@ -475,7 +517,7 @@ def _verdict_full(wells, parcel_acres=None):
     to overrule (audit Finding 4). The conditions mirror the lift
     branches inside _verdict exactly; class must be "good", which
     only the lift can produce at this yield band."""
-    cls, word, note = _verdict(wells, parcel_acres)
+    cls, word, note = _verdict(wells, parcel_acres, entitlement)
     st = NW.storage_summary(wells.get("wells") or [])
     rows_n = len(wells.get("wells") or [])
     known = rows_n > 0 and st["wells_with_column"] * 2 >= rows_n
@@ -593,7 +635,7 @@ def cost_band(wells):
             "rules_ct.json cost contingency entry missing amount_range_usd")
     permit_fee = RULES.fee_amount("ct_fee_well_permit_ncdhd")
     bloom_fee = RULES.fee_amount("ct_fee_well_only_whbhd")
-    return {
+    band = {
         "scope": plan_e["scope"],
         "sources": [low_e["citation"], plan_e["citation"],
                     high_e["citation"]],
@@ -643,6 +685,25 @@ def cost_band(wells):
                           "for that: our planning allowance, built "
                           "from the rates above, not a published figure."),
     }
+    # Observed deepest (owner ruling, 2026-12-20: "say both, make it
+    # true"): the deep-end scenario above prices a SMOOTHED depth
+    # (the town p90). When the town stats carry the deepest single
+    # well actually on record and it runs deeper than that anchor,
+    # carry it too, priced at the same high-end rate, so the tail is
+    # stated instead of smoothed away. Present only when the town
+    # stats carry a max and it exceeds the anchor: every packet whose
+    # stored stats predate the max field renders exactly as before.
+    tmax = t.get("max")
+    if tmax and tmax > deep:
+        band["observed_deepest"] = {
+            "depth_ft": tmax,
+            "rate_usd_per_ft": hi_rate,
+            "estimate_usd": round(tmax * hi_rate),
+            "town": (wells.get("stats_town") or wells.get("town")
+                     or "town"),
+            "town_records": t.get("n"),
+        }
+    return band
 
 
 def _cost_section(wells):
@@ -665,13 +726,39 @@ def _cost_section(wells):
     ])
     permit_fee = RULES.fee_amount("ct_fee_well_permit_ncdhd")
     bloom_fee = RULES.fee_amount("ct_fee_well_only_whbhd")
+    # Combined deep-end presentation (owner ruling, 2026-12-20):
+    # when the band carries an observed deepest well, the section
+    # leads with both figures and explains, in plain words, which is
+    # the smoothed planning depth and which is the deepest single
+    # well on record. Absent that field both strings are empty and
+    # the section renders exactly as before.
+    obs = band.get("observed_deepest")
+    lead = ""
+    clarify = ""
+    if obs:
+        lead = (f'<p class="costlead"><b>Budget about '
+                f'{money(sc[2]["estimate_usd"])}; the deepest well on '
+                f'record nearby would run about '
+                f'{money(obs["estimate_usd"])}.</b></p>\n')
+        clarify = (f'<p class="fine"><b>Why two deep-end numbers:</b> '
+                   f'the deep-end card above prices '
+                   f'{sc[2]["depth_ft"]:g} ft, the smoothed deep end of '
+                   f'the {esc(obs["town"])} record (the 90th percentile '
+                   f'across {obs["town_records"]} town records). The '
+                   f'deepest single well in that same record actually '
+                   f'went to {obs["depth_ft"]:g} ft; at the same '
+                   f'high-end rate of about '
+                   f'${obs["rate_usd_per_ft"]}/ft, that depth would run '
+                   f'about {money(obs["estimate_usd"])}. Both numbers '
+                   f'are shown so the deep tail is not smoothed '
+                   f'away.</p>\n')
     cont_lo, cont_hi = band["dry_hole_contingency_usd"]
     rates_txt = (f"${sc[0]['rate_usd_per_ft']}, "
                  f"${sc[1]['rate_usd_per_ft']}, and "
                  f"${sc[2]['rate_usd_per_ft']}")
     return f"""
-<div class="scenarios">{cards}</div>
-<p class="fine" style="margin-top:14px"><b>How we got these numbers:</b> the
+{lead}<div class="scenarios">{cards}</div>
+{clarify}<p class="fine" style="margin-top:14px"><b>How we got these numbers:</b> the
 per-foot rates are planning points picked from published national cost guides,
 not quotes. Angi (updated September 18, 2026) puts residential well drilling
 at $25 to $65 per foot, and $50 to $75 per foot in rocky ground. CostHelper
@@ -771,7 +858,8 @@ def build_report(order, geo, wells, wq, setbacks, ranked, order_dir) -> str:
     today = date.today().isoformat()
     pname = _biz(business, "product_name", "Property Well Report")
 
-    vcls, vword, vnote, vmeta = _verdict_full(wells, order.get("parcel_acres"))
+    vcls, vword, vnote, vmeta = _verdict_full(
+        wells, order.get("parcel_acres"), order.get("entitlement"))
     # B-13: flags are _flag() dicts — format them to finished copy via
     # the shared formatter, never interpolate the raw dict.
     wq_flags = "\n".join(f"<li>{esc(WQ.format_flag(f))}</li>"
@@ -906,7 +994,8 @@ def build_delivery_html(order, wells, wq) -> str:
     c = order.get("customer", {})
     first = ((c.get("name") or "").split() or ["there"])[0]
 
-    vcls, vword, vnote = _verdict(wells, order.get("parcel_acres"))
+    vcls, vword, vnote = _verdict(wells, order.get("parcel_acres"),
+                                  order.get("entitlement"))
     accent = "#b45309" if vcls == "caution" else "#0f766e"
 
     band = cost_band(wells)
@@ -920,9 +1009,18 @@ def build_delivery_html(order, wells, wq) -> str:
             for s in band["scenarios"]
         )
         lo, hi = band["dry_hole_contingency_usd"]
+        obs = band.get("observed_deepest")
+        obs_html = (
+            f'<p style="margin:6px 0 0;font-size:13px;color:#5b6b7f">'
+            f'Deepest well on record nearby: {obs["depth_ft"]:g} ft, '
+            f'about ${obs["estimate_usd"]:,} at the same high-end '
+            f'rate. The deep-end figure above prices the smoothed '
+            f'depth; this one actually happened.</p>'
+            if obs else "")
         cost_html = (
             f'<table width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px">'
             f'{scen_rows}</table>'
+            f'{obs_html}'
             f'<p style="margin:8px 0 0;font-size:14px;color:#5b6b7f">'
             f'Dry-hole contingency to carry: <b style="color:#16283a">+${lo:,} to ${hi:,}</b> '
             f': you pay for the attempt even if it\'s dry.</p>'
